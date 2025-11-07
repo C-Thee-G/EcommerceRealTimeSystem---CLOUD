@@ -1,0 +1,636 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Real-Time Analytics</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+            .header h1 {
+                color: #4a5568;
+                margin-bottom: 10px;
+                font-size: 2.5em;
+            }
+
+            .header p {
+                color: #718096;
+                font-size: 1.2em;
+            }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+            .card h3 {
+                color: #4a5568;
+                margin-bottom: 20px;
+                border-bottom: 3px solid #e2e8f0;
+                padding-bottom: 15px;
+                font-size: 1.4em;
+            }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+            .stat-item:hover {
+                transform: translateY(-5px);
+            }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #4299e1;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 1em;
+            font-weight: 600;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+            .product-card:hover {
+                transform: translateY(-8px);
+                box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+                border-color: #4299e1;
+            }
+
+            .product-card h4 {
+                color: #2d3748;
+                margin-bottom: 12px;
+                font-size: 1.3em;
+            }
+
+            .product-card .category {
+                color: #718096;
+                font-size: 0.95em;
+                margin-bottom: 15px;
+                padding: 5px 12px;
+                background: #f7fafc;
+                border-radius: 20px;
+                display: inline-block;
+            }
+
+            .product-card .price {
+                color: #2b6cb0;
+                font-size: 1.4em;
+                font-weight: bold;
+                margin-bottom: 20px;
+            }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 80px;
+        }
+
+            .btn:hover {
+                background: #3182ce;
+                transform: translateY(-2px);
+            }
+
+        .btn-view {
+            background: #ed8936;
+        }
+
+            .btn-view:hover {
+                background: #dd771c;
+            }
+
+        .btn-cart {
+            background: #48bb78;
+        }
+
+            .btn-cart:hover {
+                background: #38a169;
+            }
+
+        .btn-remove {
+            background: #f56565;
+        }
+
+            .btn-remove:hover {
+                background: #e53e3e;
+            }
+
+        .btn-buy {
+            background: #9f7aea;
+        }
+
+            .btn-buy:hover {
+                background: #805ad5;
+            }
+
+        .events-log {
+            max-height: 400px;
+            overflow-y: auto;
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .event-item {
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            background: white;
+            border-left: 5px solid #4299e1;
+            border-radius: 8px;
+            font-size: 0.95em;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+            .event-item.pageview {
+                border-left-color: #ed8936;
+            }
+
+            .event-item.addtocart {
+                border-left-color: #48bb78;
+            }
+
+            .event-item.removefromcart {
+                border-left-color: #f56565;
+            }
+
+            .event-item.purchase {
+                border-left-color: #9f7aea;
+            }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #718096;
+            font-size: 1.1em;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            background: #4a5568;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+            .control-btn:hover {
+                background: #2d3748;
+                transform: translateY(-2px);
+            }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-online {
+            background: #48bb78;
+        }
+
+        .status-offline {
+            background: #f56565;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛍️ E-Commerce Real-Time Analytics</h1>
+            <p>Live tracking of user behavior with Azure Event Hubs & SQL Database</p>
+            <div style="margin-top: 15px;">
+                <span class="status-indicator status-online"></span>
+                <span id="connectionStatus">Connected to Real-Time Processing System</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="control-btn" onclick="loadProcessedEvents()">🔄 Refresh Processed Data</button>
+            <button class="control-btn" onclick="simulateBulkEvents()">🎯 Simulate Bulk Events (10)</button>
+            <button class="control-btn" onclick="clearEventLogs()">🗑️ Clear Event Logs</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="totalEvents">0</div>
+                <div class="stat-label">Total Events Processed</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="pageViews">0</div>
+                <div class="stat-label">Page Views</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="addToCarts">0</div>
+                <div class="stat-label">Add to Cart</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="purchases">0</div>
+                <div class="stat-label">Purchases</div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="card">
+                <h3>📊 Real-Time Event Stream</h3>
+                <div class="events-log" id="eventsLog">
+                    <div class="loading">Waiting for real-time events...</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🛒 Product Catalog</h3>
+                <p style="color: #718096; margin-bottom: 20px;">Click buttons to generate real-time events:</p>
+                <div class="product-grid" id="productGrid">
+                    <!-- Products will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>💾 Processed Events from Database</h3>
+            <div id="processedData" class="events-log">
+                <div class="loading">Click "Refresh Processed Data" to load events from Azure SQL Database</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_BASE_URL = window.location.origin;
+        let eventCounts = {
+            total: 0,
+            pageview: 0,
+            addtocart: 0,
+            removefromcart: 0,
+            purchase: 0
+        };
+
+        // Sample products data
+        const products = [
+            { id: 'prod-001', name: 'Wireless Bluetooth Headphones', category: 'Electronics', price: 99.99 },
+            { id: 'prod-002', name: 'Smart Fitness Watch', category: 'Electronics', price: 199.99 },
+            { id: 'prod-003', name: 'Organic Cotton T-Shirt', category: 'Clothing', price: 29.99 },
+            { id: 'prod-004', name: 'Stainless Steel Water Bottle', category: 'Home', price: 24.99 },
+            { id: 'prod-005', name: 'Programming Book Bundle', category: 'Books', price: 49.99 },
+            { id: 'prod-006', name: 'Gaming Mouse', category: 'Electronics', price: 79.99 },
+            { id: 'prod-007', name: 'Laptop Backpack', category: 'Accessories', price: 59.99 },
+            { id: 'prod-008', name: 'Wireless Charger', category: 'Electronics', price: 34.99 }
+        ];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function () {
+            loadProducts();
+            simulateUserActivity();
+            startEventPolling();
+            updateConnectionStatus();
+            initializeCounters(); // ADD THIS LINE
+        });
+
+        // Load products into the grid
+        function loadProducts() {
+            const productGrid = document.getElementById('productGrid');
+            productGrid.innerHTML = '';
+
+            products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                productCard.innerHTML = `
+                        <h4>${product.name}</h4>
+                        <div class="category">${product.category}</div>
+                        <div class="price">$${product.price}</div>
+                        <div class="btn-group">
+                            <button class="btn btn-view" onclick="trackEvent('pageview', '${product.id}')">👁️ View</button>
+                            <button class="btn btn-cart" onclick="trackEvent('addtocart', '${product.id}')">🛒 Add to Cart</button>
+                            <button class="btn btn-remove" onclick="trackEvent('removefromcart', '${product.id}')">❌ Remove</button>
+                            <button class="btn btn-buy" onclick="trackEvent('purchase', '${product.id}')">💰 Buy Now</button>
+                        </div>
+                    `;
+                productGrid.appendChild(productCard);
+            });
+        }
+
+        // Track user events - FIXED SYNTAX
+        async function trackEvent(action, productId) {
+            const product = products.find(p => p.id === productId);
+            const event = {
+                eventId: 'evt_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+                sessionId: getSessionId(),
+                userId: getUserId(),
+                productId: productId,
+                productName: product.name,
+                category: product.category,
+                action: action,
+                price: product.price,
+                quantity: action === 'purchase' ? 1 : null,
+                timestamp: new Date().toISOString(),
+                userAgent: navigator.userAgent,
+                ipAddress: 'client'
+            };
+
+            try {
+                showNotification(`Sending ${action} event...`, 'info');
+
+                const response = await fetch(`${API_BASE_URL}/api/event`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(event)
+                });
+
+                if (response.ok) {
+                    addEventToLog(event);
+                    updateEventCounts(action);
+                    showNotification(`✅ ${action} event processed successfully!`, 'success');
+                } else {
+                    throw new Error('Server error: ' + response.status);
+                }
+            } catch (error) {
+                console.error('Error tracking event:', error);
+                showNotification(`❌ Failed to send ${action} event`, 'error');
+            }
+        }
+
+        // Add event to the events log
+        function addEventToLog(event) {
+            const eventsLog = document.getElementById('eventsLog');
+            const loading = eventsLog.querySelector('.loading');
+
+            if (loading) {
+                loading.remove();
+            }
+
+            const eventItem = document.createElement('div');
+            eventItem.className = `event-item ${event.action.toLowerCase()}`;
+
+            const time = new Date(event.timestamp).toLocaleTimeString();
+            const actionIcons = {
+                'pageview': '👁️',
+                'addtocart': '🛒',
+                'removefromcart': '❌',
+                'purchase': '💰'
+            };
+
+            eventItem.innerHTML = `
+                    <strong>${time}</strong> -
+                    ${actionIcons[event.action]} User <strong>${event.userId}</strong>
+                    ${event.action} <strong>${event.productName}</strong> ($${event.price})
+                `;
+
+            eventsLog.prepend(eventItem);
+
+            // Keep only last 20 events in UI
+            const events = eventsLog.querySelectorAll('.event-item');
+            if (events.length > 20) {
+                events[events.length - 1].remove();
+            }
+        }
+
+        // FIXED: Update event counters
+        function updateEventCounts(action) {
+            eventCounts.total++;
+
+            // Convert action to lowercase to match our keys
+            const actionKey = action.toLowerCase();
+
+            if (eventCounts.hasOwnProperty(actionKey)) {
+                eventCounts[actionKey]++;
+            }
+
+            // Update the UI
+            document.getElementById('totalEvents').textContent = eventCounts.total;
+            document.getElementById('pageViews').textContent = eventCounts.pageview;
+            document.getElementById('addToCarts').textContent = eventCounts.addtocart;
+            document.getElementById('purchases').textContent = eventCounts.purchase;
+        }
+
+        // NEW: Initialize counters to display zeros
+        function initializeCounters() {
+            document.getElementById('totalEvents').textContent = eventCounts.total;
+            document.getElementById('pageViews').textContent = eventCounts.pageview;
+            document.getElementById('addToCarts').textContent = eventCounts.addtocart;
+            document.getElementById('purchases').textContent = eventCounts.purchase;
+        }
+
+        // Load processed events from database
+        async function loadProcessedEvents() {
+            try {
+                showNotification('Loading processed events from database...', 'info');
+
+                const response = await fetch(`${API_BASE_URL}/api/events`);
+                const events = await response.json();
+
+                const container = document.getElementById('processedData');
+                container.innerHTML = '';
+
+                if (events.length === 0) {
+                    container.innerHTML = '<div class="loading">No processed events found in database</div>';
+                    return;
+                }
+
+                events.slice(0, 15).forEach(event => {
+                    const eventItem = document.createElement('div');
+                    eventItem.className = `event-item ${event.action.toLowerCase()}`;
+
+                    const time = new Date(event.processingTime).toLocaleString();
+                    const actionIcons = {
+                        'pageview': '👁️',
+                        'addtocart': '🛒',
+                        'removefromcart': '❌',
+                        'purchase': '💰'
+                    };
+
+                    eventItem.innerHTML = `
+                            <strong>${time}</strong> -
+                            ${actionIcons[event.action]} [DATABASE] User <strong>${event.userId}</strong>
+                            ${event.action} <strong>${event.productName}</strong>
+                            <br><small>Processed by: ${event.processedBy || 'WebApp'}</small>
+                        `;
+
+                    container.appendChild(eventItem);
+                });
+
+                showNotification(`✅ Loaded ${events.length} processed events from database`, 'success');
+
+            } catch (error) {
+                console.error('Error loading processed events:', error);
+                document.getElementById('processedData').innerHTML =
+                    '<div class="loading">Error loading data from database</div>';
+                showNotification('❌ Failed to load processed events', 'error');
+            }
+        }
+
+        // Simulate random user activity
+        function simulateUserActivity() {
+            setInterval(() => {
+                if (Math.random() > 0.6) { // 40% chance every 15 seconds
+                    const randomProduct = products[Math.floor(Math.random() * products.length)];
+                    const actions = ['pageview', 'addtocart', 'purchase'];
+                    const randomAction = actions[Math.floor(Math.random() * actions.length)];
+
+                    trackEvent(randomAction, randomProduct.id);
+                }
+            }, 15000);
+        }
+
+        // Simulate bulk events for testing
+        async function simulateBulkEvents() {
+            showNotification('Simulating 10 bulk events...', 'info');
+
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const randomProduct = products[Math.floor(Math.random() * products.length)];
+                    const actions = ['pageview', 'addtocart', 'purchase', 'removefromcart'];
+                    const randomAction = actions[Math.floor(Math.random() * actions.length)];
+
+                    trackEvent(randomAction, randomProduct.id);
+                }, i * 500); // Stagger events
+            }
+        }
+
+        // Clear event logs
+        function clearEventLogs() {
+            document.getElementById('eventsLog').innerHTML = '<div class="loading">Waiting for real-time events...</div>';
+            eventCounts = { total: 0, pageview: 0, addtocart: 0, removefromcart: 0, purchase: 0 };
+            initializeCounters(); // Use the new function
+            showNotification('Event logs cleared', 'info');
+        }
+
+        // Poll for recent events from database
+        function startEventPolling() {
+            setInterval(loadProcessedEvents, 30000); // Refresh every 30 seconds
+        }
+
+        // Update connection status
+        function updateConnectionStatus() {
+            const statusElement = document.getElementById('connectionStatus');
+            statusElement.innerHTML = '<span class="status-indicator status-online"></span>Connected to Azure Real-Time Processing System';
+        }
+
+        // Show notification
+        function showNotification(message, type) {
+            // Simple notification - you could use a more sophisticated notification system
+            console.log(`${type.toUpperCase()}: ${message}`);
+        }
+
+        // Utility functions
+        function getSessionId() {
+            let sessionId = sessionStorage.getItem('sessionId');
+            if (!sessionId) {
+                sessionId = 'sess_' + Math.random().toString(36).substr(2, 9);
+                sessionStorage.setItem('sessionId', sessionId);
+            }
+            return sessionId;
+        }
+
+        function getUserId() {
+            let userId = localStorage.getItem('userId');
+            if (!userId) {
+                userId = 'user_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('userId', userId);
+            }
+            return userId;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+﻿[*.cs]
+
+# AZFW0001: Invalid binding attributes
+dotnet_diagnostic.AZFW0001.severity = silent
